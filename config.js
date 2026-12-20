@@ -8,6 +8,6 @@
    key in this file or any other website file. */
 const CONFIG = {
   USE_SAMPLE_DATA: true,   // true = sample menu + fake orders (no Supabase). false = live.
-  SUPABASE_URL: "https://YOUR-PROJECT-REF.supabase.co",
-  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_YOUR_KEY_HERE"
+  SUPABASE_URL: "https://gjclkyuwxdpigfisytil.supabase.co/rest/v1/",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_QdE_wI9sx3WacBzem3g7KA_v7CTcmih"
 };
