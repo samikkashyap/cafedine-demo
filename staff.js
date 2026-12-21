@@ -292,6 +292,7 @@ function showDashboard(){
   $("login").hidden = true; $("app").hidden = false; setHeader(true);
   $("who").textContent = me.name + " · " + me.role;
   $("subtitle").textContent = LIVE ? "Staff desk" : "Staff desk (demo)";
+  window.menuAccess?.(isManager());   // Menu screen (staff-menu.js)
   render();
   if (LIVE){
     loadOrders(false); subscribe();
@@ -303,6 +304,7 @@ function showDashboard(){
 function leave(msg){
   clearInterval(refreshTimer); if (sb) unsubscribe();
   me = null; orders = []; pending.clear(); filter = "All";
+  window.menuAccess?.(false);
   ["stats", "tabs", "orders", "bills"].forEach(id => { $(id).innerHTML = ""; });
   $("email").value = ""; $("password").value = "";
   showLogin(msg || "");

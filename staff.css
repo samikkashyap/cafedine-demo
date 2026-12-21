@@ -83,3 +83,13 @@ a.ghost{text-decoration:none;display:inline-block}
 @keyframes flash{50%{background:#FFF3C9}}
 .seg button:disabled,.btn:disabled,.link:disabled{opacity:.55;cursor:wait}
 @media (prefers-reduced-motion:reduce){.order.fresh,.live.bad::before{animation:none}}
+
+/* ---- Menu management ---- */
+.m-tools{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+.m-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.m-item{background:var(--paper);border:2px solid var(--brown);padding:.7rem;display:grid;grid-template-columns:70px 1fr;gap:.7rem}
+.m-pic{width:70px;height:70px;display:grid;place-items:center;font-size:2rem;border:2px solid var(--brown);object-fit:cover}
+.m-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem}
+.m-form{max-width:520px;margin:auto;display:flex;flex-direction:column;gap:.7rem}
+.m-form .check{flex-direction:row;align-items:center}
+.m-form img{max-width:240px;border:2px solid var(--brown)}
