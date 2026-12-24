@@ -190,3 +190,348 @@ select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:2.2r
   font:1rem var(--display);text-align:center;padding:.2rem;border-block:2px solid var(--mustard)}
 .card.sold .pic>span,.card.sold .pic img,.pic:has(.sold-tag)>span,.pic:has(.sold-tag) img{filter:grayscale(1);opacity:.65}
 .add:disabled,.add:disabled:hover,.primary:disabled#dAdd{background:#8A7B70;box-shadow:none;cursor:not-allowed;transform:none}
+
+/* =====================================================================
+   CUSTOMER-ONLY RETRO ANIMATIONS, CREATIVE TOUCHES & MOBILE POLISH
+   Scoped strictly to body.customer so staff.html stays 100% unchanged.
+   ===================================================================== */
+
+/* ---- Warm sunlit drift + smooth scrolling ---- */
+body.customer{overflow-x:clip;padding-bottom:max(3.5rem,env(safe-area-inset-bottom))}
+body.customer.panel-lock{overflow:hidden}
+body.customer main{position:relative}
+
+/* ---- Animated retro cafe awning stripes ---- */
+body.customer .stripes{
+  height:12px;
+  background:repeating-linear-gradient(
+    -45deg,
+    var(--burgundy) 0 18px,
+    var(--orange) 18px 36px,
+    var(--mustard) 36px 54px,
+    var(--cream) 54px 62px
+  );
+  background-size:88px 88px;
+  animation:awningSlide 6s linear infinite;
+}
+@keyframes awningSlide{from{background-position:0 0}to{background-position:88px 0}}
+
+/* ---- Vintage coaster monogram with gentle dashed orbit ---- */
+body.customer .logo{position:relative;transition:transform .35s cubic-bezier(.34,1.56,.64,1);cursor:default}
+body.customer .logo::after{
+  content:"";position:absolute;inset:-7px;border-radius:50%;
+  border:2px dashed rgba(213,166,74,.55);pointer-events:none;
+  animation:slowSpin 18s linear infinite;
+}
+body.customer .brand:hover .logo{transform:rotate(-10deg) scale(1.08)}
+@keyframes slowSpin{to{transform:rotate(360deg)}}
+
+body.customer .brand h1{text-shadow:2px 2px 0 rgba(112,44,53,.75);transition:color .25s}
+body.customer .brand:hover h1{color:var(--cream)}
+
+/* ---- Header action buttons & live cart glow ---- */
+body.customer .table-chip{white-space:nowrap;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
+body.customer .table-chip.stamp{animation:chipStamp .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes chipStamp{0%{transform:scale(1)}35%{transform:scale(1.16) rotate(-4deg)}70%{transform:scale(.96) rotate(2deg)}100%{transform:scale(1)}}
+
+body.customer .cart-btn,body.customer .ghost{
+  white-space:nowrap;position:relative;
+  box-shadow:2px 2px 0 rgba(213,166,74,.55);
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .16s;
+}
+body.customer .cart-btn:active,body.customer .ghost:active{transform:translate(2px,2px);box-shadow:none}
+body.customer .cart-btn.has-items{box-shadow:0 0 0 0 rgba(213,166,74,.65),2px 2px 0 rgba(213,166,74,.55);animation:cartBeacon 2.6s ease-out infinite}
+@keyframes cartBeacon{
+  0%{box-shadow:0 0 0 0 rgba(213,166,74,.55),2px 2px 0 rgba(213,166,74,.55)}
+  60%{box-shadow:0 0 0 8px rgba(213,166,74,0),2px 2px 0 rgba(213,166,74,.55)}
+  100%{box-shadow:0 0 0 0 rgba(213,166,74,0),2px 2px 0 rgba(213,166,74,.55)}
+}
+body.customer .cart-btn.bump{animation:cartJelly .45s cubic-bezier(.34,1.56,.64,1)}
+body.customer .cart-btn.bump span{animation:badgePop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes cartJelly{
+  0%{transform:scale(1)}
+  30%{transform:scale(1.16) rotate(-4deg)}
+  60%{transform:scale(.95) rotate(2deg)}
+  100%{transform:scale(1)}
+}
+@keyframes badgePop{
+  0%{transform:scale(1)}
+  40%{transform:scale(1.45);background:var(--cream)}
+  100%{transform:scale(1)}
+}
+
+/* ---- Category tabs with swipe-fade edge & spring press ---- */
+body.customer .tabs{
+  -webkit-overflow-scrolling:touch;
+  scroll-padding-inline:1rem;
+  position:relative;
+  mask-image:linear-gradient(to right,black 0,black calc(100% - 22px),transparent);
+  -webkit-mask-image:linear-gradient(to right,black 0,black calc(100% - 22px),transparent);
+}
+body.customer .tab{
+  white-space:nowrap;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s,box-shadow .18s;
+}
+body.customer .tab:active{transform:scale(.94)}
+body.customer .tab.active{animation:tabPop .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes tabPop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+/* ---- Section title retro twinkling sparkles ---- */
+body.customer .sec-title{position:relative;animation:titleSettle .45s cubic-bezier(.22,1,.36,1) both}
+body.customer .sec-title::before,body.customer .sec-title::after{position:relative}
+@keyframes titleSettle{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+body.customer .sec-title{gap:.65rem}
+body.customer .title-spark{
+  display:inline-block;font-size:1.1rem;color:var(--orange);
+  animation:twinkle 2.4s ease-in-out infinite;flex:none;line-height:1;
+}
+body.customer .title-spark:last-child{animation-delay:1.2s}
+@keyframes twinkle{
+  0%,100%{transform:scale(.85) rotate(0deg);opacity:.7}
+  50%{transform:scale(1.22) rotate(22deg);opacity:1;color:var(--mustard)}
+}
+
+/* ---- Menu cards: staggered vintage tilt-in, sunburst + shine sweep ---- */
+body.customer .card{
+  position:relative;
+  animation:cardDeal .48s cubic-bezier(.22,1.25,.36,1) both;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease;
+  will-change:transform;
+}
+@keyframes cardDeal{
+  0%{opacity:0;transform:translateY(18px) scale(.94) rotate(-1.2deg)}
+  100%{opacity:1;transform:none}
+}
+body.customer .card:hover{transform:translate(-2px,-5px) rotate(-.4deg);box-shadow:8px 10px 0 var(--brown)}
+body.customer .card.sold:hover{transform:translateY(-2px);box-shadow:6px 7px 0 var(--brown)}
+
+/* Sunburst gentle spin + glossy vintage card sweep */
+body.customer .pic{transition:filter .25s}
+body.customer .pic::before{transition:transform .6s ease}
+body.customer .pic::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,248,225,.32) 48%,transparent 65%);
+  transform:translateX(-120%);transition:transform .65s ease;
+}
+body.customer .card:hover .pic::after{transform:translateX(120%)}
+body.customer .pic>span{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+body.customer .card:hover .pic>span{transform:scale(1.14) rotate(-6deg)}
+body.customer .pic img{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+body.customer .card:hover .pic img{transform:scale(1.06)}
+body.customer .card.sold:hover .pic>span,
+body.customer .card.sold:hover .pic img{transform:none}
+
+/* Rubber-stamp tilted Sold Out banner */
+body.customer .pic .sold-tag{
+  left:-6px;right:-6px;transform:rotate(-2.5deg);
+  letter-spacing:.04em;box-shadow:0 2px 6px rgba(56,37,30,.35);
+}
+
+/* Tactile chunky Add / Primary / Secondary / Qty buttons */
+body.customer .add{
+  position:relative;overflow:hidden;
+  transition:transform .14s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .14s;
+}
+body.customer .add:hover:not(:disabled){transform:translate(-1px,-2px);box-shadow:3px 4px 0 var(--mustard)}
+body.customer .add:active:not(:disabled){transform:translate(2px,2px);box-shadow:none}
+body.customer .add.popped{animation:btnPulse .36s cubic-bezier(.34,1.56,.64,1)}
+@keyframes btnPulse{0%{transform:scale(1)}40%{transform:scale(.88)}75%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+body.customer .primary{
+  position:relative;overflow:hidden;
+  transition:transform .15s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .15s;
+}
+body.customer .primary::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.22) 50%,transparent 75%);
+  transform:translateX(-120%);transition:transform .55s ease;
+}
+body.customer .primary:hover:not(:disabled)::after{transform:translateX(120%)}
+body.customer .primary:hover:not(:disabled){transform:translate(-1px,-2px);box-shadow:4px 5px 0 var(--mustard)}
+body.customer .primary:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--mustard)}
+body.customer .secondary{transition:transform .14s,background .2s}
+body.customer .secondary:active{transform:scale(.98)}
+body.customer .qty button{transition:background .15s,transform .12s}
+body.customer .qty button:active{transform:scale(.85)}
+
+/* ---- Fly-to-cart retro sticker burst ---- */
+.fly-sticker{
+  position:fixed;z-index:90;pointer-events:none;
+  font-size:1.45rem;line-height:1;
+  transform:translate(-50%,-50%) scale(1);
+  filter:drop-shadow(2px 3px 0 rgba(56,37,30,.35));
+  transition:transform .62s cubic-bezier(.22,.9,.32,1),opacity .62s ease;
+}
+.plus-pop{
+  position:fixed;z-index:90;pointer-events:none;
+  font:1.05rem var(--display);color:var(--cream);
+  background:var(--orange);border:2px solid var(--brown);border-radius:99px;
+  padding:.1rem .48rem;box-shadow:2px 2px 0 var(--mustard);
+  transform:translate(-50%,-50%) scale(.6);
+  animation:floatPlus .72s cubic-bezier(.22,1.35,.36,1) forwards;
+}
+@keyframes floatPlus{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.6) rotate(-8deg)}
+  35%{opacity:1;transform:translate(-50%,-115%) scale(1.12) rotate(5deg)}
+  100%{opacity:0;transform:translate(-50%,-190%) scale(.95) rotate(-3deg)}
+}
+
+/* ---- Panels, overlay & smooth mobile drawer ---- */
+body.customer .overlay{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .28s ease}
+body.customer .panel{
+  box-shadow:0 20px 55px rgba(34,20,14,.42);
+  transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .26s ease,visibility .34s;
+}
+body.customer .panel-body{overscroll-behavior:contain;touch-action:pan-y;scroll-padding-bottom:120px}
+body.customer .drawer{height:100dvh;max-height:100dvh}
+body.customer .modal{transform:translate(-50%,-44%) scale(.95)}
+body.customer .modal.open{transform:translate(-50%,-50%) scale(1)}
+body.customer .panel-head{
+  position:relative;border-bottom:3px solid var(--mustard);
+}
+body.customer .panel-head h3{display:flex;align-items:center;gap:.45rem;min-width:0}
+body.customer .close{transition:transform .22s cubic-bezier(.34,1.56,.64,1),color .15s}
+body.customer .close:hover{transform:rotate(90deg) scale(1.12);color:var(--mustard)}
+
+/* ---- Cart lines & floating empty tray ---- */
+body.customer .line{transition:background .2s}
+body.customer .line>div{min-width:0}
+body.customer .line b{overflow-wrap:anywhere}
+body.customer .line .mini{border-radius:4px;box-shadow:2px 2px 0 rgba(56,37,30,.22)}
+body.customer .empty .big{display:inline-block;animation:floatPlate 2.8s ease-in-out infinite}
+@keyframes floatPlate{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+
+/* ---- Order ticket stamp-in & history cards ---- */
+body.customer .order-no{
+  animation:ticketStamp .48s cubic-bezier(.22,1.4,.36,1) both;
+  text-shadow:3px 3px 0 rgba(56,37,30,.15);
+}
+@keyframes ticketStamp{
+  0%{opacity:0;transform:scale(1.38) rotate(-4deg)}
+  65%{opacity:1;transform:scale(.96) rotate(1deg)}
+  100%{opacity:1;transform:scale(1) rotate(0deg)}
+}
+body.customer .steps li.done i{animation:checkPop .35s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes checkPop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+body.customer .past{
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1),background .2s,box-shadow .16s;
+}
+body.customer .past:hover{transform:translate(-1px,-2px);box-shadow:4px 5px 0 var(--mustard)}
+body.customer .past:active{transform:translate(2px,2px);box-shadow:none}
+body.customer .notice.wait{
+  border-style:dashed;border-color:var(--orange);background:#FFF3C9;
+  animation:softGlow 2.4s ease-in-out infinite;
+}
+@keyframes softGlow{0%,100%{box-shadow:0 0 0 0 rgba(198,107,61,.25)}50%{box-shadow:0 0 0 6px rgba(198,107,61,0)}}
+
+/* ---- Steaming coffee cup loader (real rising steam wisps!) ---- */
+body.customer .cup{box-shadow:0 5px 0 rgba(213,166,74,.25)}
+body.customer .cup::before{
+  content:"";position:absolute;left:50%;top:-26px;width:6px;height:18px;
+  border-radius:99px;background:rgba(243,231,208,.75);
+  transform:translateX(-50%);
+  box-shadow:-14px 4px 0 -1px rgba(243,231,208,.55),14px 2px 0 -1px rgba(243,231,208,.6);
+  animation:wispRise 1.6s ease-in-out infinite;
+}
+body.customer .state .cup::before{background:rgba(112,44,53,.45);box-shadow:-14px 4px 0 -1px rgba(112,44,53,.3),14px 2px 0 -1px rgba(112,44,53,.35)}
+@keyframes wispRise{
+  0%{opacity:0;transform:translate(-50%,6px) scaleY(.7)}
+  45%{opacity:1;transform:translate(-46%,-4px) scaleY(1.05)}
+  100%{opacity:0;transform:translate(-54%,-16px) scaleY(.85)}
+}
+
+/* ---- Toast retro pop ---- */
+body.customer .toast{
+  box-shadow:0 8px 22px rgba(34,20,14,.38);
+  transition:transform .34s cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ---- Form inputs never overflow on phones ---- */
+body.customer input,body.customer textarea,body.customer select{
+  width:100%;max-width:100%;min-height:44px;
+  transition:border-color .2s,box-shadow .2s,background-color .2s;
+}
+body.customer input:focus,body.customer textarea:focus,body.customer select:focus{
+  outline:none;border-color:var(--orange);
+  box-shadow:0 0 0 3px rgba(198,107,61,.25);
+  background:#FFF9EB;
+}
+body.customer .invalid{animation:fieldShake .32s ease}
+@keyframes fieldShake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-5px)}
+  75%{transform:translateX(5px)}
+}
+
+/* ---- Organized glitch-free phone layout ---- */
+@media (max-width:560px){
+  body.customer .bar{
+    flex-direction:column;align-items:stretch;gap:.45rem;
+    padding:.5rem .75rem .6rem;
+  }
+  body.customer .brand{justify-content:center;gap:.55rem}
+  body.customer .brand p{display:block;font-size:.7rem;line-height:1.1}
+  body.customer .brand h1{font-size:1.22rem}
+  body.customer .logo{width:38px;height:38px;font-size:1.55rem}
+  body.customer .logo::after{inset:-5px}
+
+  /* Clean 2-side action strip: Table chip left | My order + Cart right */
+  body.customer .actions{
+    width:100%;display:flex;align-items:center;justify-content:flex-end;
+    gap:.4rem;flex-wrap:nowrap;
+  }
+  body.customer .table-chip{
+    margin-right:auto;padding:.28rem .55rem;font-size:.78rem;
+    max-width:44%;overflow:hidden;text-overflow:ellipsis;min-height:36px;
+    display:inline-flex;align-items:center;gap:.2rem;
+  }
+  body.customer .table-chip b{font-size:.92rem}
+  body.customer .cart-btn,body.customer .ghost{
+    padding:.36rem .62rem;font-size:.82rem;min-height:36px;
+    display:inline-flex;align-items:center;justify-content:center;gap:.2rem;
+  }
+  body.customer .cart-btn span{min-width:1.3rem;margin-left:.15rem;padding:0 .28rem;font-size:.8rem}
+
+  body.customer .tabs{padding:.75rem .75rem .55rem;gap:.4rem}
+  body.customer .tab{padding:.44rem .88rem;font-size:.86rem;min-height:38px}
+  body.customer .sec-title{font-size:1.4rem;margin:.2rem 0 .85rem}
+  body.customer .grid{grid-template-columns:1fr 1fr;gap:.7rem}
+  body.customer .card{padding:.38rem;outline-offset:-5px;box-shadow:4px 4px 0 var(--brown)}
+  body.customer .card:hover{transform:none;box-shadow:4px 4px 0 var(--brown)}
+  body.customer .info h3{font-size:.98rem;overflow-wrap:anywhere}
+  body.customer .info p{font-size:.76rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  body.customer .buy{flex-wrap:wrap;gap:.35rem;padding-top:.45rem}
+  body.customer .add{padding:.36rem .72rem;font-size:.84rem;min-height:36px}
+
+  /* Bottom-sheet modal feel on phones for easier thumb reach */
+  body.customer .modal{
+    top:auto;bottom:0;left:0;right:0;width:100%;max-width:100%;
+    max-height:92dvh;border-width:3px 3px 0 3px;border-radius:14px 14px 0 0;
+    transform:translateY(100%);
+  }
+  body.customer .modal.open{transform:translateY(0)}
+  body.customer .drawer{width:100vw;border-width:0}
+  body.customer .panel-foot{padding:.85rem .9rem max(1rem,env(safe-area-inset-bottom))}
+  body.customer .panel-body{padding:.85rem .9rem}
+  body.customer .detail-pic{font-size:5rem}
+  body.customer .order-no{font-size:2.3rem}
+}
+
+@media (max-width:420px){
+  body.customer .line{grid-template-columns:44px minmax(0,1fr) auto;gap:.5rem}
+  body.customer .line .mini{width:44px;height:44px;font-size:1.55rem}
+  body.customer .line .qty button{width:32px;height:36px;font-size:1.2rem}
+  body.customer .line .qty span{min-width:1.65rem;font-size:.92rem}
+}
+
+@media (max-width:360px){
+  body.customer .grid{grid-template-columns:1fr}
+  body.customer .actions{gap:.3rem}
+  body.customer .cart-btn,body.customer .ghost{padding:.34rem .52rem;font-size:.78rem}
+  body.customer .table-chip{font-size:.74rem;padding:.24rem .45rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  body.customer *,body.customer *::before,body.customer *::after{animation:none!important;transition:none!important}
+  .fly-sticker,.plus-pop{display:none!important}
+}

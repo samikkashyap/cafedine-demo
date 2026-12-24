@@ -121,9 +121,10 @@ function renderTabs(){
 function renderMenu(quiet = false){
   $("menu").classList.toggle("quiet", quiet);   // no entrance animation during background updates
   const items = activeCat === "All" ? MENU : MENU.filter(m => m.cat === activeCat);
-  $("catTitle").textContent = activeCat === "All" ? "Today's Menu" : activeCat;
+  const titleText = activeCat === "All" ? "Today's Menu" : activeCat;
+  $("catTitle").innerHTML = `<span class="title-spark" aria-hidden="true">✦</span><span>${esc(titleText)}</span><span class="title-spark" aria-hidden="true">✦</span>`;
   $("menu").innerHTML = items.map((m, i) => `
-    <article class="card${soldOut(m) ? " sold" : ""}" style="animation-delay:${i * 35}ms">
+    <article class="card${soldOut(m) ? " sold" : ""}" style="animation-delay:${Math.min(i, 12) * 40}ms">
       <div data-open="${m.id}">${picHTML(m)}</div>
       <div class="info">
         <h3 data-open="${m.id}">${esc(m.name)}</h3>
@@ -230,10 +231,12 @@ const refreshMenuQuietly = () => {
 function openPanel(id){
   document.querySelectorAll(".panel.open").forEach(p => p.classList.remove("open"));
   $(id).classList.add("open"); $("overlay").classList.add("show");
+  document.body.classList.add("panel-lock");
 }
 function closePanels(){
   document.querySelectorAll(".panel.open").forEach(p => p.classList.remove("open"));
   $("overlay").classList.remove("show");
+  document.body.classList.remove("panel-lock");
 }
 
 /* ---------- 6. ITEM DETAILS ---------- */
@@ -253,12 +256,41 @@ function openItem(id){
     </div>`;
   const upd = () => { $("dQty").textContent = qty; if (!soldOut(m)) $("dAdd").textContent = `Add to cart · ${money(m.price * qty)}`; };
   p.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { qty = Math.min(20, Math.max(1, qty + +b.dataset.q)); upd(); });
-  $("dAdd").onclick = () => { addToCart(m.id, qty); closePanels(); };
+  $("dAdd").onclick = () => { addToCart(m.id, qty, $("dAdd")); closePanels(); };
   openPanel("itemPanel");
 }
 
 /* ---------- 7. CART ---------- */
-function addToCart(id, qty = 1){
+function flyToCart(sourceEl, icon, amount){
+  if (!sourceEl || !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cartEl = $("cartBtn");
+  if (!cartEl) return;
+  const from = sourceEl.getBoundingClientRect();
+  const to = cartEl.getBoundingClientRect();
+  const sx = from.left + from.width / 2, sy = from.top + from.height / 2;
+  const tx = to.left + to.width / 2, ty = to.top + to.height / 2;
+
+  const plus = document.createElement("span");
+  plus.className = "plus-pop";
+  plus.textContent = `+${amount}`;
+  plus.style.left = sx + "px"; plus.style.top = (sy - 8) + "px";
+  document.body.appendChild(plus);
+  setTimeout(() => plus.remove(), 750);
+
+  const sticker = document.createElement("span");
+  sticker.className = "fly-sticker";
+  sticker.textContent = icon || "☕";
+  sticker.style.left = sx + "px"; sticker.style.top = sy + "px";
+  document.body.appendChild(sticker);
+  requestAnimationFrame(() => {
+    sticker.style.transform = `translate(calc(-50% + ${tx - sx}px), calc(-50% + ${ty - sy}px)) scale(0.45) rotate(24deg)`;
+    sticker.style.opacity = "0";
+  });
+  setTimeout(() => sticker.remove(), 680);
+
+  sourceEl.classList.remove("popped"); void sourceEl.offsetWidth; sourceEl.classList.add("popped");
+}
+function addToCart(id, qty = 1, sourceEl = null){
   const item = byId(id);
   if (!item || soldOut(item)){ toast("Sorry, that item is sold out"); return; }
   const addQty = Math.floor(Number(qty));
@@ -266,8 +298,10 @@ function addToCart(id, qty = 1){
   const cur = cart[id] || 0;
   if (cur >= 20){ toast("Maximum 20 of each item per order"); return; }
   const next = cur + addQty;
+  const added = Math.min(20, next) - cur;
   cart[id] = Math.min(20, next);
   updateBadge(); renderCart();
+  if (sourceEl && added > 0) flyToCart(sourceEl, item.icon, added);
   toast(next > 20 ? `${item.name} capped at 20 per order` : `${item.name} added`);
 }
 function changeQty(id, delta){
@@ -282,8 +316,11 @@ function changeQty(id, delta){
   updateBadge(); renderCart();
 }
 function updateBadge(){
-  $("cartCount").textContent = cartCount();
-  const b = $("cartBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+  const count = cartCount();
+  $("cartCount").textContent = count;
+  const b = $("cartBtn");
+  b.classList.toggle("has-items", count > 0);
+  b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
 }
 function renderCart(){
   const ids = Object.keys(cart);
@@ -507,7 +544,7 @@ function showOrder(){
   const bodyStatus = isRejected
     ? `<p class="err" style="text-align:center">This order was rejected by the café. Please ask our staff if you have any questions.</p>`
     : isPending
-      ? `<p class="notice" style="text-align:center">Pending confirmation. Our staff will confirm your order shortly.</p>`
+      ? `<p class="notice wait" style="text-align:center">Pending confirmation. Our staff will confirm your order shortly.</p>`
       : `<ul class="steps">${statusList(o).map((s, i) =>
           `<li class="${i < o.status ? "done" : i === o.status ? "now" : ""}"><i>${i < o.status ? "✓" : ""}</i>${s}</li>`).join("")}</ul>`;
   const billBlock = o.gone ? `<p class="err">We can't find this order any more. Please ask our staff.</p>`
@@ -672,7 +709,7 @@ document.addEventListener("click", e => {
   if (!t) return;
   if (t.dataset.cat){ activeCat = t.dataset.cat; renderTabs(); renderMenu(); }
   else if (t.dataset.open) openItem(+t.dataset.open);
-  else if (t.dataset.add) addToCart(+t.dataset.add);
+  else if (t.dataset.add) addToCart(+t.dataset.add, 1, t);
   else if (t.hasAttribute("data-close")) closePanels();
   else if (t.dataset.inc) changeQty(+t.dataset.inc, 1);
   else if (t.dataset.dec) changeQty(+t.dataset.dec, -1);
@@ -692,7 +729,9 @@ $("checkoutForm").addEventListener("submit", placeOrder);
 
 /* Header chip + payment note change with the table / takeaway choice */
 function updateTableUI(){
-  $("tableChip").innerHTML = selectedTable === TAKEAWAY ? "<b>Takeaway</b>" : `Table <b>${esc(selectedTable || "--")}</b>`;
+  const chip = $("tableChip");
+  chip.innerHTML = selectedTable === TAKEAWAY ? "<b>Takeaway</b>" : `Table <b>${esc(selectedTable || "--")}</b>`;
+  if (selectedTable){ chip.classList.remove("stamp"); void chip.offsetWidth; chip.classList.add("stamp"); }
   $("payHint").textContent = selectedTable === TAKEAWAY
     ? "No payment now. Pay at the counter when you collect your order."
     : "No payment now. You pay at the table after you eat.";
