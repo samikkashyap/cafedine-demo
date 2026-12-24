@@ -383,6 +383,7 @@ body.customer .panel{
   transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .26s ease,visibility .34s;
 }
 body.customer .panel-body{overscroll-behavior:contain;touch-action:pan-y;scroll-padding-bottom:120px}
+body.customer .panel-body>*{flex-shrink:0}
 body.customer .drawer{height:100dvh;max-height:100dvh}
 body.customer .modal{transform:translate(-50%,-44%) scale(.95)}
 body.customer .modal.open{transform:translate(-50%,-50%) scale(1)}
